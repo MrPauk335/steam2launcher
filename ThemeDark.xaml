@@ -2,18 +2,37 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="ThemeName">Dark</sys:String>
-    <SolidColorBrush x:Key="BgBrush" Color="#0E1013"/>
-    <SolidColorBrush x:Key="PanelBrush" Color="#17191E"/>
-    <SolidColorBrush x:Key="FgBrush" Color="#E8EAED"/>
-    <SolidColorBrush x:Key="SubFgBrush" Color="#9AA0A6"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="AccentDarkBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="#2A2E37"/>
-    <SolidColorBrush x:Key="SuccessBrush" Color="#57C78D"/>
-    <SolidColorBrush x:Key="PlayBrush" Color="#5DA130"/>
-    <SolidColorBrush x:Key="DangerBrush" Color="#C2403C"/>
-    <LinearGradientBrush x:Key="TileBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#3B82F6" Offset="0"/>
-        <GradientStop Color="#1E3A8A" Offset="1"/>
-    </LinearGradientBrush>
+
+    <!-- Flat neutral matte charcoal palette (zero gradients, zero neon) -->
+    <SolidColorBrush x:Key="SidebarBrush" Color="#FF111113"/>
+    <SolidColorBrush x:Key="BgBrush" Color="#FF18181B"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#FF1F1F23"/>
+    <SolidColorBrush x:Key="Panel2Brush" Color="#FF26262B"/>
+    <SolidColorBrush x:Key="PanelHoverBrush" Color="#FF2C2C32"/>
+    <SolidColorBrush x:Key="SelectedBrush" Color="#FF27272D"/>
+    <SolidColorBrush x:Key="InputBgBrush" Color="#FF131316"/>
+
+    <SolidColorBrush x:Key="BorderBrush" Color="#FF32323A"/>
+    <SolidColorBrush x:Key="BorderSoftBrush" Color="#FF25252B"/>
+
+    <SolidColorBrush x:Key="FgBrush" Color="#FFF4F4F5"/>
+    <SolidColorBrush x:Key="BodyFgBrush" Color="#FFD4D4D8"/>
+    <SolidColorBrush x:Key="SubFgBrush" Color="#FFA1A1AA"/>
+    <SolidColorBrush x:Key="DimBrush" Color="#FF71717A"/>
+
+    <!-- Single restrained industrial Valve/Source amber accent -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFD97706"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFB45309"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#FFF59E0B"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1FD97706"/>
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#66D97706"/>
+
+    <!-- Matte semantic colors -->
+    <SolidColorBrush x:Key="PlayBrush" Color="#FF2E8B57"/>
+    <SolidColorBrush x:Key="PlayHoverBrush" Color="#FF257347"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFDC4C4C"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#1ADC4C4C"/>
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#55DC4C4C"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF3FB96B"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFE5A024"/>
 </ResourceDictionary>

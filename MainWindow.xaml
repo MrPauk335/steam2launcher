@@ -1,347 +1,675 @@
-﻿<Window x:Class="Steam2Launcher.MainWindow"
+<Window x:Class="Steam2Launcher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Steam2Launcher"
         mc:Ignorable="d"
-        Title="Steam2 Лаунчер" Height="720" Width="1100"
+        Title="Steam2 Launcher" Height="760" Width="1220"
         WindowStartupLocation="CenterScreen"
-        MinWidth="880" MinHeight="560"
+        MinWidth="960" MinHeight="600"
         ResizeMode="CanResize"
-        Background="{DynamicResource BgBrush}">
+        WindowStyle="None" AllowsTransparency="False"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource FgBrush}"
+        FontFamily="Segoe UI"
+        StateChanged="Window_StateChanged">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
     <Window.Resources>
-        <!-- Base button style -->
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="14,5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!-- Ghost button (toolbar) -->
-        <Style x:Key="GhostBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{DynamicResource SubFgBrush}"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#18FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!-- Danger button -->
-        <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
-        </Style>
-        <!-- Green Play / Install button -->
-        <Style x:Key="PlayBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{DynamicResource PlayBrush}"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="16,9"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!-- ListBoxItem tile style -->
-        <Style x:Key="TileListBoxItem" TargetType="ListBoxItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="10"
-                                Padding="0" Margin="0" BorderThickness="2" BorderBrush="Transparent">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#30FFFFFF"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="Bd" Property="Background" Value="#12FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+        <!-- ══════════ Library Default View: Clean Native List Row (Zero Gradients, Zero Pills) ══════════ -->
+        <DataTemplate x:Key="ListTemplate">
+            <Grid Margin="12,9,14,9">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="96"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Minimal 6px status dot -->
+                <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{Binding StatusBrush}"
+                         VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                <!-- Title + quiet subtitle -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding SubtitleLine}" FontSize="11.5"
+                               Foreground="{DynamicResource SubFgBrush}" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Plain typographic category tag (no pill box) -->
+                <TextBlock Grid.Column="2" Text="{Binding CategoryLabel}" FontFamily="Consolas"
+                           FontSize="11" FontWeight="SemiBold" Foreground="{Binding CategoryTextBrush}"
+                           VerticalAlignment="Center" Margin="0,0,18,0"/>
+
+                <!-- Plain status text -->
+                <TextBlock Grid.Column="3" Text="{Binding StatusText}" FontSize="11.5"
+                           Foreground="{Binding StatusTextBrush}" VerticalAlignment="Center"
+                           TextAlignment="Right"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- ══════════ Library Optional Compact Flat Card (Zero Gradients, Zero Watermarks) ══════════ -->
+        <DataTemplate x:Key="TileTemplate">
+            <Grid Width="228" Height="116" Margin="14,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding CategoryLabel}" FontFamily="Consolas" FontSize="10.5"
+                               FontWeight="SemiBold" Foreground="{Binding CategoryTextBrush}" HorizontalAlignment="Left"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="10.5" Foreground="{Binding StatusTextBrush}"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis"/>
+
+                <TextBlock Grid.Row="2" Text="{Binding Description}" FontSize="11.5"
+                           Foreground="{DynamicResource SubFgBrush}" TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis" Margin="0,4,0,6"/>
+
+                <TextBlock Grid.Row="3" Text="{Binding HostLabel}" FontFamily="Consolas" FontSize="10.5"
+                           Foreground="{DynamicResource DimBrush}" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- ══════════ Workshop List Row (Zero Gradients, Zero Pills) ══════════ -->
+        <DataTemplate x:Key="WorkshopRowTemplate">
+            <Grid Margin="12,10,14,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="120"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding MetaLine}" FontSize="11.5"
+                               Foreground="{DynamicResource SubFgBrush}" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="{Binding CategoryLabel}" FontFamily="Consolas"
+                           FontSize="11" FontWeight="SemiBold" Foreground="{Binding CategoryTextBrush}"
+                           VerticalAlignment="Center" Margin="0,0,18,0"/>
+
+                <TextBlock Grid.Column="2" Text="{Binding StatusText}" FontSize="11.5"
+                           Foreground="{Binding StateTextBrush}" VerticalAlignment="Center"
+                           TextAlignment="Right" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="StackPanelTemplate">
+            <StackPanel/>
+        </ItemsPanelTemplate>
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="48"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="36"/>
-        </Grid.RowDefinitions>
+    <Grid x:Name="RootGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="212"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- ===== TOP BAR ===== -->
-        <DockPanel Grid.Row="0" Background="{DynamicResource PanelBrush}"
-                   Margin="0,0,0,0" LastChildFill="False">
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="16,0,0,0"
-                        VerticalAlignment="Center">
-                <TextBlock Text="STEAM2" Foreground="{DynamicResource AccentBrush}"
-                           FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-                <TextBlock Text="  ЛАУНЧЕР" Foreground="{DynamicResource SubFgBrush}"
-                           FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Margin="0"/>
-                <TextBlock x:Name="TxtStatus" Foreground="{DynamicResource SubFgBrush}" FontSize="11"
-                           VerticalAlignment="Center" Margin="18,0,0,0"/>
-            </StackPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0"
-                        VerticalAlignment="Center">
-                <Button x:Name="BtnTheme" Content="Тёмная" Width="72" Height="28"
-                        Style="{StaticResource GhostBtn}" Click="BtnTheme_Click"/>
-                <Button x:Name="BtnRescan" Content="⟳" Width="34" Height="28"
-                        Style="{StaticResource GhostBtn}" Click="BtnRescan_Click"/>
-                <Button x:Name="BtnBrowse" Content="Папка…" Width="84" Height="28"
-                        Style="{StaticResource GhostBtn}" Click="BtnBrowse_Click"/>
-            </StackPanel>
-            <TextBlock x:Name="TxtInstallRoot" Foreground="{DynamicResource SubFgBrush}" FontSize="10.5"
-                       VerticalAlignment="Center" Margin="16,0,0,0"
-                       TextTrimming="CharacterEllipsis" MaxWidth="260" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-        </DockPanel>
+        <!-- ════════════════════════════════════════════════════════════════════ -->
+        <!-- ══════════ LEFT NAVIGATION SIDEBAR (Flat Matte #111113) ════════════ -->
+        <!-- ════════════════════════════════════════════════════════════════════ -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-        <!-- ===== UPDATE BANNER ===== -->
-        <Border Grid.Row="1" x:Name="UpdateBanner" Visibility="Collapsed"
-                Background="#F59E0B" CornerRadius="0" Padding="0">
-            <TextBlock x:Name="TxtUpdate" TextAlignment="Center" Padding="10,5"
-                       Foreground="#000" FontSize="12.5" FontWeight="SemiBold"
-                       Cursor="Hand" MouseLeftButtonUp="TxtUpdate_Click"/>
+                <!-- Minimal wordmark -->
+                <Grid Grid.Row="0" Margin="16,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="STEAM2" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
+                                   Foreground="{DynamicResource FgBrush}"/>
+                        <TextBlock x:Name="TxtSidebarVer" Text="v2.1" FontFamily="Consolas" FontSize="11"
+                                   Foreground="{DynamicResource DimBrush}" VerticalAlignment="Bottom" Margin="7,0,0,1"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Sections & Contextual Filters -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,8,0,16">
+                        <TextBlock Text="РАЗДЕЛЫ" FontFamily="Consolas" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource DimBrush}" Margin="18,4,16,6"/>
+
+                        <Button x:Name="NavLibrary" Style="{DynamicResource SideNavBtnActive}" Click="NavLibrary_Click">
+                            <Grid>
+                                <TextBlock Text="Библиотека" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="TxtNavLibCount" Text="0" FontFamily="Consolas" FontSize="11"
+                                           Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="NavMultiplayer" Style="{DynamicResource SideNavBtn}" Click="NavMultiplayer_Click">
+                            <Grid>
+                                <TextBlock Text="Мультиплеер" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="TxtNavMpCount" Text="0" FontFamily="Consolas" FontSize="11"
+                                           Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="NavWorkshop" Style="{DynamicResource SideNavBtn}" Click="NavWorkshop_Click">
+                            <Grid>
+                                <TextBlock Text="Мастерская" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="TxtNavWsCount" Text="0" FontFamily="Consolas" FontSize="11"
+                                           Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Button>
+
+                        <!-- Library Filters (shown in Library/MP) -->
+                        <StackPanel x:Name="SideLibFilters" Margin="0,20,0,0">
+                            <TextBlock Text="ФИЛЬТРЫ" FontFamily="Consolas" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource DimBrush}" Margin="18,0,16,6"/>
+                            <Button x:Name="BtnFilterAll" Content="Все сборки" Style="{DynamicResource SideFilterBtnActive}" Click="BtnFilterAll_Click"/>
+                            <Button x:Name="BtnFilterInstalled" Content="Установленные" Style="{DynamicResource SideFilterBtn}" Click="BtnFilterInstalled_Click"/>
+                            <Button x:Name="BtnFilterMp" Content="Только мультиплеер" Style="{DynamicResource SideFilterBtn}" Click="BtnFilterMp_Click"/>
+                            <Button x:Name="BtnFilterFstop" Content="F-STOP и моды" Style="{DynamicResource SideFilterBtn}" Click="BtnFilterFstop_Click"/>
+                        </StackPanel>
+
+                        <!-- Workshop Filters (shown in Workshop) -->
+                        <StackPanel x:Name="SideWsFilters" Margin="0,20,0,0" Visibility="Collapsed">
+                            <TextBlock Text="КАТЕГОРИИ" FontFamily="Consolas" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource DimBrush}" Margin="18,0,16,6"/>
+                            <Button x:Name="WsCatAll" Content="Все моды" Style="{DynamicResource SideFilterBtnActive}" Click="WsCatAll_Click"/>
+                            <Button x:Name="WsCatMp" Content="Мультиплеер" Style="{DynamicResource SideFilterBtn}" Click="WsCatMp_Click"/>
+                            <Button x:Name="WsCatMod" Content="Моды" Style="{DynamicResource SideFilterBtn}" Click="WsCatMod_Click"/>
+                            <Button x:Name="WsCatRecon" Content="Реконструкции (F-STOP)" Style="{DynamicResource SideFilterBtn}" Click="WsCatRecon_Click"/>
+                            <Button x:Name="WsCatFix" Content="Фиксы и утилиты" Style="{DynamicResource SideFilterBtn}" Click="WsCatFix_Click"/>
+                            <Button x:Name="WsCatInstalled" Content="Установленные" Style="{DynamicResource SideFilterBtn}" Click="WsCatInstalled_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Bottom Utilities -->
+                <Border Grid.Row="2" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="10,10">
+                    <StackPanel>
+                        <TextBlock Text="ПАПКА УСТАНОВКИ" FontFamily="Consolas" FontSize="9.5"
+                                   Foreground="{DynamicResource DimBrush}" Margin="6,0,6,3"/>
+                        <Button Style="{DynamicResource GhostBtn}" Height="26" Padding="6,0"
+                                HorizontalContentAlignment="Left" ToolTip="Сменить папку установки" Click="BtnBrowse_Click">
+                            <TextBlock x:Name="TxtInstallRoot" FontSize="11.5" Foreground="{DynamicResource SubFgBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Steam2 Hub" Style="{DynamicResource GhostBtn}" Height="26"
+                                    HorizontalContentAlignment="Left" Padding="6,0" FontSize="12" Click="BtnHub_Click"/>
+                            <Button x:Name="BtnTheme" Grid.Column="1" Content="Светлая" Style="{DynamicResource GhostBtn}"
+                                    Height="26" Padding="8,0" FontSize="11.5" Click="BtnTheme_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!-- ===== MAIN CONTENT ===== -->
-        <Grid Grid.Row="2" Margin="10,8,10,6">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="360"/>
-            </Grid.ColumnDefinitions>
+        <!-- ════════════════════════════════════════════════════════════════════ -->
+        <!-- ══════════ RIGHT WORKSPACE (Top Bar + Content + Status Bar) ════════ -->
+        <!-- ════════════════════════════════════════════════════════════════════ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="30"/>
+            </Grid.RowDefinitions>
 
-            <!-- Library grid (tiles) -->
-            <Border Grid.Column="0" Background="{DynamicResource PanelBrush}"
-                    CornerRadius="10" BorderThickness="1"
-                    BorderBrush="{DynamicResource BorderBrush}">
+            <!-- Clean Top Bar (WindowChrome drag zone + Search + Menus + Window Controls) -->
+            <Border Grid.Row="0" Background="{DynamicResource BgBrush}"
+                    BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="14,0,6,0">
                 <Grid>
-                    <TextBlock Text="Библиотека" Foreground="{DynamicResource SubFgBrush}"
-                               FontSize="13" FontWeight="SemiBold" Margin="14,10,0,0"
-                               VerticalAlignment="Top"/>
-                    <ListBox x:Name="GamesList" Margin="6,32,6,6"
-                             Background="Transparent" BorderThickness="0"
-                             ItemsSource="{Binding}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             SelectionMode="Single"
-                             PreviewMouseRightButtonDown="GamesList_PreviewMouseRightButtonDown"
-                             SelectionChanged="GamesList_SelectionChanged"
-                             MouseDoubleClick="GamesList_MouseDoubleClick"
-                             ItemContainerStyle="{StaticResource TileListBoxItem}">
-                        <ListBox.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel/>
-                            </ItemsPanelTemplate>
-                        </ListBox.ItemsPanel>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border Width="160" Height="180" CornerRadius="10"
-                                        Background="#00000000" ClipToBounds="True">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="100"/>
-                                            <RowDefinition Height="*"/>
-                                        </Grid.RowDefinitions>
-                                        <!-- Hero header -->
-                                        <Border Grid.Row="0" CornerRadius="10,10,0,0"
-                                                Background="{DynamicResource TileBrush}">
-                                            <TextBlock Text="{Binding CardLetter}" FontSize="42"
-                                                       FontWeight="Bold" Foreground="#AAFFFFFF"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                       Opacity="0.8"/>
-                                        </Border>
-                                        <!-- Status dot top right -->
-                                        <Ellipse Width="9" Height="9" Margin="0,8,10,0"
-                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
-                                                 Fill="{Binding StatusBrush}"/>
-                                        <!-- Name + status -->
-                                        <StackPanel Grid.Row="1" Margin="10,8,10,8"
-                                                    VerticalAlignment="Top">
-                                            <TextBlock Text="{Binding Name}" FontSize="12.5"
-                                                       FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}"
-                                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding StatusText}" FontSize="10"
-                                                       Foreground="{DynamicResource SubFgBrush}"
-                                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Menus -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnFile" Content="Файл" Style="{DynamicResource GhostBtn}" Height="28"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnFile_Click">
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="FileMenu">
+                                    <MenuItem Header="Открыть список сборок…" Click="MenuOpenList_Click"/>
+                                    <MenuItem Header="Сменить папку установки…" Click="BtnBrowse_Click"/>
+                                    <MenuItem Header="Пересканировать библиотеку" Click="BtnRescan_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="Добавить мод в Мастерскую…" Click="BtnAddMod_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="Выход" Click="BtnClose_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                        <Button x:Name="BtnTools" Content="Инструменты" Style="{DynamicResource GhostBtn}" Height="28"
+                                WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnTools_Click">
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="ToolsMenu">
+                                    <MenuItem Header="Проверить целостность" Click="BtnVerify_Click"/>
+                                    <MenuItem Header="Свойства сборки" Click="BtnEdit_Click"/>
+                                    <MenuItem Header="Открыть папку игры" Click="BtnOpenFolder_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="Открыть Steam2 Hub" Click="BtnHub_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Window Controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="─" Style="{DynamicResource WinCtrlBtn}" WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnMin_Click"/>
+                        <Button x:Name="BtnMax" Content="☐" Style="{DynamicResource WinCtrlBtn}" WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnMax_Click"/>
+                        <Button Content="✕" Style="{DynamicResource WinCloseBtn}" WindowChrome.IsHitTestVisibleInChrome="True" Click="BtnClose_Click"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="4" Background="Transparent"/>
-
-            <!-- ===== DETAILS PANEL ===== -->
-            <Border Grid.Column="2" Background="{DynamicResource PanelBrush}"
-                    CornerRadius="10" Margin="10,0,0,0" Padding="0"
-                    BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+            <!-- Update Banner -->
+            <Border x:Name="UpdateBanner" Grid.Row="1" Visibility="Collapsed"
+                    Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBorderBrush}"
+                    BorderThickness="0,0,0,1" Padding="16,7">
                 <Grid>
+                    <TextBlock x:Name="TxtUpdate" FontSize="12.5" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"/>
+                    <Button Content="Обновить" Style="{DynamicResource PrimaryBtn}" Height="26" Padding="12,0"
+                            HorizontalAlignment="Right" MouseLeftButtonDown="TxtUpdate_Click" Click="BtnSelfUpdate_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- ══════════ SECTION 1: LIBRARY (List/Cards + Inspector) ═══════ -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <Grid x:Name="LibrarySection" Grid.Row="2" Visibility="Visible">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Center List Column -->
+                <Grid Grid.Column="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Hero tile -->
-                    <Border x:Name="TileHero" Grid.Row="0" Height="110"
-                            CornerRadius="10,10,0,0" ClipToBounds="True"
-                            Background="{DynamicResource TileBrush}">
-                        <Grid>
-                            <Ellipse Width="9" Height="9" Margin="0,8,12,0"
-                                     HorizontalAlignment="Right" VerticalAlignment="Top"
-                                     x:Name="HeroDot"/>
-                            <StackPanel VerticalAlignment="Bottom" Margin="16,0,0,10">
-                                <TextBlock x:Name="LitName" Text="Выберите игру"
-                                           FontSize="19" FontWeight="Bold" Foreground="White"/>
-                                <TextBlock x:Name="LitStatus" Text="" FontSize="11"
-                                           Foreground="#CCFFFFFF" Margin="0,2,0,0"/>
-                            </StackPanel>
+                    <!-- Single Compact Search & View Bar -->
+                    <Grid Grid.Row="0" Margin="16,14,16,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <TextBox x:Name="SearchBox" Style="{DynamicResource InputBox}" Padding="10,0,28,0"
+                                     TextChanged="SearchBox_TextChanged"/>
+                            <TextBlock x:Name="SearchPlaceholder" Text="Поиск по названию, описанию, хосту…"
+                                       IsHitTestVisible="False" Foreground="{DynamicResource DimBrush}"
+                                       FontSize="12.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Button Content="×" Style="{DynamicResource GhostBtn}" Width="24" Height="24"
+                                    Padding="0" FontSize="14" HorizontalAlignment="Right" Margin="0,0,4,0"
+                                    Click="BtnClearSearch_Click"/>
                         </Grid>
-                    </Border>
 
-                    <!-- Description -->
-                    <TextBlock x:Name="LitDesc" Grid.Row="1"
-                               FontSize="11.5" Foreground="{DynamicResource SubFgBrush}"
-                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                               MaxHeight="60" Margin="16,10,16,0"/>
+                        <TextBlock x:Name="TxtCount" Grid.Column="1" Text="0 сборок" FontFamily="Consolas" FontSize="11.5"
+                                   Foreground="{DynamicResource DimBrush}" VerticalAlignment="Center" Margin="12,0,10,0"/>
 
-                    <!-- Separator -->
-                    <Separator Grid.Row="2" Margin="16,8,16,0"
-                               Background="{DynamicResource BorderBrush}"/>
-
-                    <!-- Primary action button / install progress -->
-                    <Grid Grid.Row="3" Margin="16,10,16,0" Height="44">
-                        <Button x:Name="BtnMain" Content="Скачать"
-                                Style="{StaticResource PlayBtn}"
-                                Height="44" Click="BtnMain_Click"/>
-                        <Border x:Name="BtnMainProgressWrap" Visibility="Collapsed"
-                                CornerRadius="6" ClipToBounds="True"
-                                Background="#FF101410">
-                            <Grid>
-                                <ProgressBar x:Name="BtnMainProgress" Minimum="0" Maximum="100" Value="0"
-                                             Height="44" BorderThickness="0"
-                                             Foreground="{DynamicResource PlayBrush}"
-                                             Background="Transparent"/>
-                                <TextBlock x:Name="BtnMainProgressText" Text="0%"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="White" FontWeight="Bold" FontSize="12.5"
-                                           TextTrimming="CharacterEllipsis"/>
-                            </Grid>
-                        </Border>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnViewList" Content="Список" Style="{DynamicResource SecondaryBtn}"
+                                    Height="32" Padding="10,0" Margin="0,0,4,0" Click="BtnViewList_Click"/>
+                            <Button x:Name="BtnViewGrid" Content="Плитка" Style="{DynamicResource GhostBtn}"
+                                    Height="32" Padding="10,0" Click="BtnViewGrid_Click"/>
+                        </StackPanel>
                     </Grid>
 
-                    <!-- Secondary buttons row -->
-                    <WrapPanel Grid.Row="4" Margin="16,10,16,0" HorizontalAlignment="Left">
-                        <Button x:Name="BtnVerify" Content="Проверить целостность"
-                                Style="{StaticResource GhostBtn}"
-                                Height="28" Margin="0,0,6,6" Click="BtnVerify_Click"/>
-                        <Button x:Name="BtnUninstall" Content="Удалить"
-                                Style="{StaticResource DangerBtn}"
-                                Height="28" Margin="0,0,6,6" Click="BtnUninstall_Click"/>
-                        <Button x:Name="BtnOpenFolder" Content="Папка"
-                                Style="{StaticResource GhostBtn}"
-                                Height="28" Margin="0,0,6,6" Click="BtnOpenFolder_Click"/>
-                        <Button x:Name="BtnEdit" Content="Свойства"
-                                Style="{StaticResource GhostBtn}"
-                                Height="28" Margin="0,0,0,6" Click="BtnEdit_Click"/>
-                    </WrapPanel>
+                    <!-- Games List -->
+                    <Grid Grid.Row="1" Margin="12,0,12,12">
+                        <ListBox x:Name="GamesList" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ItemContainerStyle="{DynamicResource FlatListRowItem}"
+                                 ItemTemplate="{StaticResource ListTemplate}"
+                                 ItemsPanel="{StaticResource StackPanelTemplate}"
+                                 SelectionChanged="GamesList_SelectionChanged"
+                                 MouseDoubleClick="GamesList_MouseDoubleClick"
+                                 PreviewMouseRightButtonDown="GamesList_PreviewMouseRightButtonDown"/>
 
-                    <!-- Meta info -->
-                    <TextBlock x:Name="LitMeta" Grid.Row="5"
-                               FontSize="10.5" Foreground="{DynamicResource SubFgBrush}"
-                               TextWrapping="Wrap" Margin="16,8,16,0" LineHeight="16"/>
+                        <StackPanel x:Name="EmptyState" Visibility="Collapsed" HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" MaxWidth="340">
+                            <TextBlock x:Name="TxtEmptyTitle" Text="Ничего не найдено" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource FgBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="TxtEmptySub" Text="Измените запрос или сбросьте фильтр." FontSize="12.5"
+                                       Foreground="{DynamicResource SubFgBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,14"/>
+                            <Button x:Name="BtnEmptyAction" Content="Показать все" Style="{DynamicResource PrimaryBtn}"
+                                    Height="32" Padding="16,0" HorizontalAlignment="Center" Click="BtnEmptyAction_Click"/>
+                            <TextBlock x:Name="TxtEmptyVersion" FontFamily="Consolas" FontSize="11"
+                                       Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Right Editorial Inspector (Flat, Space-Grouped, Zero Hero Gradient) -->
+                <Border Grid.Column="1" Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1,0,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="22,20,22,22">
+                            <!-- Eyebrow metadata -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Ellipse x:Name="HeroDot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}"
+                                         VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock x:Name="LitStatus" Text="Не скачано" FontFamily="Consolas" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}"/>
+                            </StackPanel>
+
+                            <!-- Clean Title -->
+                            <TextBlock x:Name="LitName" Text="Выберите сборку" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource FgBrush}" TextWrapping="Wrap" LineHeight="26"
+                                       Margin="0,0,0,16"/>
+
+                            <!-- One Primary Action + Inline Progress -->
+                            <Grid Margin="0,0,0,10">
+                                <Button x:Name="BtnMain" Content="Скачать" Style="{DynamicResource PrimaryBtn}"
+                                        Height="38" FontSize="13.5" Click="BtnMain_Click"/>
+                                <Grid x:Name="MainBtnProgressWrap" Visibility="Collapsed" Height="38">
+                                    <ProgressBar x:Name="MainBtnProgress" Minimum="0" Maximum="100" Value="0"/>
+                                    <TextBlock x:Name="MainBtnProgressText" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="#FFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Secondary Actions Row -->
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnOpenFolder" Grid.Column="0" Content="Папка" Style="{DynamicResource SecondaryBtn}" Height="30" Padding="6,0" Click="BtnOpenFolder_Click"/>
+                                <Button x:Name="BtnVerify" Grid.Column="2" Content="Проверка" Style="{DynamicResource SecondaryBtn}" Height="30" Padding="6,0" Click="BtnVerify_Click"/>
+                                <Button x:Name="BtnEdit" Grid.Column="4" Content="Свойства" Style="{DynamicResource SecondaryBtn}" Height="30" Padding="6,0" Click="BtnEdit_Click"/>
+                                <Button x:Name="BtnUninstall" Grid.Column="6" Content="Удалить" Style="{DynamicResource DangerBtn}" Height="30" Padding="10,0" Click="BtnUninstall_Click"/>
+                            </Grid>
+
+                            <!-- Description -->
+                            <TextBlock x:Name="LitDesc" FontSize="13" Foreground="{DynamicResource BodyFgBrush}"
+                                       TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,20"/>
+
+                            <!-- Multiplayer Block (Recessed flat surface, real labels) -->
+                            <Border x:Name="MpQuickPanel" Background="{DynamicResource SidebarBrush}"
+                                    BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
+                                    CornerRadius="4" Padding="14" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="МУЛЬТИПЛЕЕР" FontFamily="Consolas" FontSize="10.5"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}"/>
+                                        <Button x:Name="BtnMpRefreshLobbies" Content="Обновить лобби"
+                                                Style="{DynamicResource GhostBtn}" Height="20" Padding="4,0"
+                                                FontSize="11" HorizontalAlignment="Right"
+                                                Foreground="{DynamicResource AccentFgBrush}"
+                                                Click="BtnMpRefreshLobbies_Click"/>
+                                    </Grid>
+
+                                    <TextBlock x:Name="TxtMpNetStatus" Text="Сеть: определение..." FontFamily="Consolas"
+                                               FontSize="11" Foreground="{DynamicResource DimBrush}" Margin="0,0,0,10"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock Text="Адрес сервера (IP:Port)" FontSize="11.5"
+                                               Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,4"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtMpAddress" Grid.Column="0" Text="127.0.0.1:27015"
+                                                 Style="{DynamicResource InputBox}" Height="30" FontFamily="Consolas" FontSize="12"/>
+                                        <Button x:Name="BtnMpConnect" Grid.Column="2" Content="Подключиться"
+                                                Style="{DynamicResource PrimaryBtn}" Height="30" Padding="12,0" FontSize="12"
+                                                Click="BtnMpConnect_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Карта для сервера" FontSize="11.5"
+                                               Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,4"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtMpMap" Grid.Column="0" Text="de_dust2"
+                                                 Style="{DynamicResource InputBox}" Height="30" FontFamily="Consolas" FontSize="12"/>
+                                        <Button x:Name="BtnMpHostOnline" Grid.Column="2" Content="Онлайн (UPnP)"
+                                                Style="{DynamicResource PrimaryBtn}" Height="30" Padding="12,0" FontSize="12"
+                                                ToolTip="Авто-проброс порта 27015/UDP без Radmin + публикация лобби"
+                                                Click="BtnMpHostOnline_Click"/>
+                                    </Grid>
+
+                                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                                        <Button x:Name="BtnMpPlayit" Content="Туннель Playit"
+                                                Style="{DynamicResource SecondaryBtn}" Height="28" FontSize="11.5" Margin="0,0,4,0"
+                                                ToolTip="Бесплатный UDP-туннель через playit.gg (работает за CGNAT, друзьям ничего ставить не нужно)"
+                                                Click="BtnMpPlayit_Click"/>
+                                        <Button x:Name="BtnMpHost" Content="Хост LAN / Radmin"
+                                                Style="{DynamicResource SecondaryBtn}" Height="28" FontSize="11.5" Margin="4,0,0,0"
+                                                ToolTip="Запуск LAN/Radmin сервера с авто-копированием IP:27015"
+                                                Click="BtnMpHost_Click"/>
+                                    </UniformGrid>
+
+                                    <ListBox x:Name="LobbiesList" MaxHeight="96"
+                                             Background="{DynamicResource SurfaceBrush}"
+                                             BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
+                                             Foreground="{DynamicResource FgBrush}" FontFamily="Consolas" FontSize="11"
+                                             Visibility="Collapsed"
+                                             SelectionChanged="LobbiesList_SelectionChanged"
+                                             MouseDoubleClick="LobbiesList_MouseDoubleClick"/>
+                                    <TextBlock x:Name="TxtLobbiesHint" Text="Онлайн-лобби: нажмите «Обновить лобби»"
+                                               FontSize="11" Foreground="{DynamicResource DimBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Applied Workshop Mods -->
+                            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderSoftBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="14" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <TextBlock Text="МОДЫ МАСТЕРСКОЙ" FontFamily="Consolas" FontSize="10.5"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}"/>
+                                        <Button Content="Открыть Мастерскую" Style="{DynamicResource GhostBtn}"
+                                                Height="20" Padding="4,0" FontSize="11.5" HorizontalAlignment="Right"
+                                                Foreground="{DynamicResource AccentFgBrush}" Click="NavWorkshop_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtGameModsInfo" Text="Нет применённых модов" FontSize="12"
+                                               Foreground="{DynamicResource SubFgBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Technical Metadata -->
+                            <TextBlock x:Name="LitMeta" FontFamily="Consolas" FontSize="11"
+                                       Foreground="{DynamicResource DimBrush}" TextWrapping="Wrap" LineHeight="17"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <!-- ══════════ SECTION 2: WORKSHOP (Mod List + Inspector) ════════ -->
+            <!-- ══════════════════════════════════════════════════════════════ -->
+            <Grid x:Name="WorkshopSection" Grid.Row="2" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Workshop List Column -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Compact Workshop Search + Target Game + Add Mod -->
+                    <Grid Grid.Row="0" Margin="16,14,16,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="136"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <TextBox x:Name="WsSearchBox" Style="{DynamicResource InputBox}" Padding="10,0,10,0"
+                                     TextChanged="WsSearchBox_TextChanged"/>
+                            <TextBlock x:Name="WsSearchPlaceholder" Text="Поиск модов, карт, фиксов…"
+                                       IsHitTestVisible="False" Foreground="{DynamicResource DimBrush}"
+                                       FontSize="12.5" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </Grid>
+
+                        <ComboBox x:Name="WsGameFilter" Grid.Column="2" Height="32"
+                                  SelectedIndex="0" SelectionChanged="WsGameFilter_SelectionChanged">
+                            <ComboBoxItem Content="Все игры"/>
+                            <ComboBoxItem Content="Portal 2"/>
+                            <ComboBoxItem Content="F-STOP"/>
+                            <ComboBoxItem Content="CS / CS:GO"/>
+                            <ComboBoxItem Content="TF2"/>
+                            <ComboBoxItem Content="L4D / L4D2"/>
+                            <ComboBoxItem Content="HL2 / GMod"/>
+                        </ComboBox>
+
+                        <Button Grid.Column="4" Content="+ Добавить мод" Style="{DynamicResource PrimaryBtn}"
+                                Height="32" Padding="14,0" FontSize="12" Click="BtnAddMod_Click"/>
+                    </Grid>
+
+                    <!-- Workshop Items -->
+                    <Grid Grid.Row="1" Margin="12,0,12,12">
+                        <ListBox x:Name="WorkshopList" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ItemContainerStyle="{DynamicResource FlatListRowItem}"
+                                 ItemTemplate="{StaticResource WorkshopRowTemplate}"
+                                 ItemsPanel="{StaticResource StackPanelTemplate}"
+                                 SelectionChanged="WorkshopList_SelectionChanged"/>
+                    </Grid>
+                </Grid>
+
+                <!-- Workshop Inspector (Flat, Zero Hero Gradient) -->
+                <Border Grid.Column="1" Background="{DynamicResource PanelBrush}"
+                        BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1,0,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="22,20,22,22">
+                            <TextBlock x:Name="WsMetaTop" Text="МАСТЕРСКАЯ" FontFamily="Consolas" FontSize="11"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,8"/>
+
+                            <TextBlock x:Name="WsTitle" Text="Выберите мод" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource FgBrush}" TextWrapping="Wrap" LineHeight="26"
+                                       Margin="0,0,0,16"/>
+
+                            <Button x:Name="BtnWsPrimary" Content="Установить мод" Style="{DynamicResource PrimaryBtn}"
+                                    Height="38" FontSize="13.5" Margin="0,0,0,10" Click="BtnWsPrimary_Click"/>
+
+                            <Grid Margin="0,0,0,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="BtnWsToggle" Grid.Column="0" Content="Выключить мод"
+                                        Style="{DynamicResource SecondaryBtn}" Height="30" Click="BtnWsToggle_Click"/>
+                                <Button x:Name="BtnWsFolder" Grid.Column="2" Content="Папка"
+                                        Style="{DynamicResource SecondaryBtn}" Height="30" Padding="10,0" Click="BtnWsFolder_Click"/>
+                                <Button x:Name="BtnWsDelete" Grid.Column="4" Content="Удалить"
+                                        Style="{DynamicResource DangerBtn}" Height="30" Padding="10,0" Click="BtnWsDelete_Click"/>
+                            </Grid>
+
+                            <TextBlock x:Name="WsDesc" FontSize="13" Foreground="{DynamicResource BodyFgBrush}"
+                                       TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,16"/>
+
+                            <!-- Apply to Game -->
+                            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderSoftBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="14" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="ПРИМЕНИТЬ К ИГРЕ" FontFamily="Consolas" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,8"/>
+                                    <ComboBox x:Name="CmbWsTargetGame" Height="30" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnWsApply" Grid.Column="0" Content="Применить мод"
+                                                Style="{DynamicResource SecondaryBtn}" Height="30" Click="BtnWsApply_Click"/>
+                                        <Button x:Name="BtnWsDetach" Grid.Column="2" Content="Снять"
+                                                Style="{DynamicResource DangerBtn}" Height="30" Padding="12,0" Click="BtnWsDetach_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="WsHintBox" Background="{DynamicResource SidebarBrush}"
+                                    BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,14" Visibility="Collapsed">
+                                <TextBlock x:Name="WsHintText" FontSize="12" Foreground="{DynamicResource BodyFgBrush}"
+                                           TextWrapping="Wrap" LineHeight="17"/>
+                            </Border>
+
+                            <TextBlock x:Name="WsMetaBottom" FontFamily="Consolas" FontSize="11"
+                                       Foreground="{DynamicResource DimBrush}" TextWrapping="Wrap" LineHeight="17"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- Clean Status Bar -->
+            <Border Grid.Row="3" Background="{DynamicResource SidebarBrush}"
+                    BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="14,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtStatus" Text="Готово" FontFamily="Consolas" FontSize="11"
+                                   Foreground="{DynamicResource SubFgBrush}" VerticalAlignment="Center"/>
+                        <ProgressBar x:Name="Progress" Width="120" Height="5" Margin="14,0,0,0"
+                                     VerticalAlignment="Center" Visibility="Collapsed"/>
+                        <TextBlock x:Name="TxtProgress" FontFamily="Consolas" FontSize="11"
+                                   Foreground="{DynamicResource AccentFgBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnPause" Content="Пауза" Style="{DynamicResource GhostBtn}" Height="22"
+                                FontSize="11" IsEnabled="False" Margin="0,0,4,0" Click="BtnPause_Click"/>
+                        <Button x:Name="BtnCancel" Content="Отмена" Style="{DynamicResource GhostBtn}" Height="22"
+                                FontSize="11" IsEnabled="False" Click="BtnCancel_Click"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
-
-        <!-- ===== PROGRESS BAR ===== -->
-        <DockPanel Grid.Row="3" Background="{DynamicResource PanelBrush}"
-                   LastChildFill="True">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,10,0"
-                        VerticalAlignment="Center">
-                <Button x:Name="BtnPause" Content="⏸ Пауза" Width="90" Height="24"
-                        Style="{StaticResource GhostBtn}" Click="BtnPause_Click"
-                        IsEnabled="False" FontSize="11.5"/>
-                <Button x:Name="BtnCancel" Content="Отмена" Width="70" Height="24"
-                        Style="{StaticResource DangerBtn}" Click="BtnCancel_Click"
-                        IsEnabled="False" Margin="6,0,0,0" FontSize="11.5"/>
-            </StackPanel>
-            <ProgressBar x:Name="Progress" Height="6" Minimum="0" Maximum="100"
-                         Visibility="Collapsed" VerticalAlignment="Center"
-                         Margin="10,0,0,0" Background="{DynamicResource BorderBrush}"
-                         Foreground="{DynamicResource AccentBrush}"
-                         Opacity="0.85"/>
-            <TextBlock x:Name="TxtProgress" DockPanel.Dock="Left"
-                       Foreground="{DynamicResource SubFgBrush}" FontSize="11"
-                       VerticalAlignment="Center" Margin="12,0,0,0"
-                       MinWidth="180" TextWrapping="NoWrap"/>
-        </DockPanel>
     </Grid>
 </Window>

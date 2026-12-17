@@ -47,11 +47,41 @@ public static class PostParser
                 Exe = (e.Exe ?? "").Trim(),
                 LaunchArgs = (e.LaunchArgs ?? "").Trim(),
                 Repo = (e.Repo ?? "").Trim(),
+                Category = string.IsNullOrWhiteSpace(e.Category) ? InferCategory(e.Name, e.Description) : e.Category.Trim(),
+                Author = (e.Author ?? "").Trim(),
+                Version = (e.Version ?? "").Trim(),
+                DefaultMap = (e.DefaultMap ?? "").Trim(),
+                IsMultiplayer = e.IsMultiplayer || IsMpByText(e.Name, e.Description, e.Category),
+                LocalDir = (e.LocalDir ?? "").Trim(),
+                Tags = e.Tags ?? new List<string>(),
                 Url = e.Url.Trim(),
                 Status = GameStatus.NotDownloaded
             });
         }
         return result;
+    }
+
+    private static string InferCategory(string? name, string? desc)
+    {
+        var s = ((name ?? "") + " " + (desc ?? "")).ToLowerInvariant();
+        if (s.Contains("f-stop") || s.Contains("project 2008")) return "Reconstruction";
+        if (s.Contains("smartsteamemu") || s.Contains("physx") || s.Contains("sourcelauncher")) return "Tool";
+        if (s.Contains("terror strike") || s.Contains("мод")) return "Mod";
+        if (s.Contains("мультиплеер") || s.Contains("co-op") || s.Contains("кооп")
+            || s.Contains("tf2") || s.Contains("team fortress") || s.Contains("cs:go")
+            || s.Contains("counter-strike") || s.Contains("left 4 dead") || s.Contains("l4d"))
+            return "Multiplayer";
+        return "Build";
+    }
+
+    private static bool IsMpByText(string? name, string? desc, string? cat)
+    {
+        if (string.Equals(cat, "Multiplayer", StringComparison.OrdinalIgnoreCase)) return true;
+        var s = ((name ?? "") + " " + (desc ?? "")).ToLowerInvariant();
+        return s.Contains("мультиплеер") || s.Contains("co-op") || s.Contains("кооп")
+            || s.Contains("tf2") || s.Contains("team fortress") || s.Contains("cs:go")
+            || s.Contains("counter-strike") || s.Contains("left 4 dead") || s.Contains("l4d")
+            || s.Contains("garry");
     }
 
     private static readonly Regex UrlRegex = new(

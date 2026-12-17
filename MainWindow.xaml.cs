@@ -1,4 +1,6 @@
 ﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -39,6 +41,10 @@ public partial class MainWindow : Window
 
     private readonly Downloader _downloader = new();
     private readonly ObservableCollection<GameItem> _games = new();
+    private ICollectionView? _view;
+    private string _filter = "all";
+    private string _viewMode = "grid";
+    private string _emptyMode = "rescan";
     private CancellationTokenSource? _cts;
     private PauseTokenSource? _pause;
     private string _installRoot = "";
@@ -58,10 +64,15 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TxtEmptyVersion.Text = "Версия " + CurrentVersion;
         BuildContextMenu();
-        GamesList.ItemsSource = _games;
+        _view = CollectionViewSource.GetDefaultView(_games);
+        _view.Filter = FilterGame;
+        GamesList.ItemsSource = _view;
         LoadSettings();
+        _viewMode = "list";
         RescanPost();
+        InitWorkshop();
         _ = CheckForUpdatesAsync();
         UpdateButtonStates();
     }
@@ -99,10 +110,8 @@ public partial class MainWindow : Window
         var g = Selected;
         if (g == null)
         {
-            try { TileHero.Background = new BrushConverter().ConvertFromString("#3B82F6") as Brush ?? Brushes.Blue; }
-            catch { }
             HeroDot.Fill = Brushes.Transparent;
-            LitName.Text = "Выберите игру";
+            LitName.Text = "Выберите сборку";
             LitStatus.Text = "";
             LitDesc.Text = "";
             LitMeta.Text = "";
@@ -115,12 +124,16 @@ public partial class MainWindow : Window
             return;
         }
 
-        try { TileHero.Background = new BrushConverter().ConvertFromString(g.StatusColour) as Brush ?? Brushes.SlateGray; }
-        catch { }
         HeroDot.Fill = g.StatusBrush;
         LitName.Text = g.Name;
-        LitStatus.Text = g.StatusText;
+        LitStatus.Text = $"{g.CategoryLabel} · {g.StatusText.ToUpperInvariant()}";
         LitDesc.Text = string.IsNullOrWhiteSpace(g.Description) ? "" : g.Description;
+        if (!string.IsNullOrWhiteSpace(g.DefaultMap))
+            TxtMpMap.Text = g.DefaultMap;
+        MpQuickPanel.Visibility = (g.IsMultiplayer || g.IsInstalled) ? Visibility.Visible : Visibility.Collapsed;
+        BtnMpConnect.IsEnabled = g.IsInstalled;
+        BtnMpHost.IsEnabled = g.IsInstalled;
+        RefreshGameModsSummary();
 
         var lines = new List<string>();
         if (g.IsInstalled)
@@ -169,11 +182,26 @@ public partial class MainWindow : Window
         else
         {
             HideMainBtnProgress();
-            if (g == null) BtnMain.Content = "Выберите игру";
-else if (!g.IsInstalled) BtnMain.Content = "Скачать";
-        else if (g.IsInstalled && (g.UpToDate || !g.HasUpdates)) BtnMain.Content = "Играть";
-        else if (g.HasPendingUpdate) BtnMain.Content = "Обновить";
-        else BtnMain.Content = "Играть";
+            if (g == null)
+            {
+                BtnMain.Content = "Выберите игру";
+                BtnMain.Style = (Style)FindResource("PrimaryBtn");
+            }
+            else if (!g.IsInstalled)
+            {
+                BtnMain.Content = "Скачать";
+                BtnMain.Style = (Style)FindResource("PrimaryBtn");
+            }
+            else if (g.HasPendingUpdate)
+            {
+                BtnMain.Content = "Обновить";
+                BtnMain.Style = (Style)FindResource("PrimaryBtn");
+            }
+            else
+            {
+                BtnMain.Content = "Играть";
+                BtnMain.Style = (Style)FindResource("PlayBtn");
+            }
         }
 
         BtnMain.IsEnabled = g != null && !busy;
@@ -185,24 +213,244 @@ else if (!g.IsInstalled) BtnMain.Content = "Скачать";
         BtnCancel.IsEnabled = busy;
 
         if (busy)
-            BtnPause.Content = _pause?.IsPaused == true ? "▶ Продолжить" : "⏸ Пауза";
+            BtnPause.Content = _pause?.IsPaused == true ? "Продолжить" : "Пауза";
         else
-            BtnPause.Content = "⏸ Пауза";
+            BtnPause.Content = "Пауза";
+        UpdateCountLabel();
+    }
+
+    // ═══════════════════════════ Filters / search / window chrome ═══════════════════════════
+
+    private bool FilterGame(object obj)
+    {
+        if (obj is not GameItem g) return false;
+        if (_filter == "installed" && !g.IsInstalled) return false;
+        if (_filter == "mp" && !g.IsMultiplayer) return false;
+        if (_filter == "fstop" && !string.Equals(g.Category, "Reconstruction", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(g.Category, "Mod", StringComparison.OrdinalIgnoreCase)
+            && g.Name.IndexOf("f-stop", StringComparison.OrdinalIgnoreCase) < 0)
+            return false;
+        var q = SearchBox.Text?.Trim() ?? "";
+        if (q.Length > 0)
+        {
+            var hay = g.Name + " " + g.Description + " " + g.Url + " " + g.Category;
+            if (hay.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) return false;
+        }
+        return true;
+    }
+
+    private void RefreshView()
+    {
+        _view?.Refresh();
+        UpdateCountLabel();
+    }
+
+    private static string PluralBuilds(int n)
+    {
+        var n10 = n % 10;
+        var n100 = n % 100;
+        if (n10 == 1 && n100 != 11) return n + " сборка";
+        if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return n + " сборки";
+        return n + " сборок";
+    }
+
+    private void UpdateCountLabel()
+    {
+        if (TxtCount == null) return;
+        var total = _games.Count;
+        var visible = _view == null ? total : _view.Cast<object>().Count();
+        TxtCount.Text = visible == total ? PluralBuilds(total) : $"{visible} из {PluralBuilds(total)}";
+        UpdateEmptyState(visible);
+    }
+
+    private void UpdateEmptyState(int visible)
+    {
+        if (EmptyState == null) return;
+        if (visible > 0) { EmptyState.Visibility = Visibility.Collapsed; return; }
+        EmptyState.Visibility = Visibility.Visible;
+        var total = _games.Count;
+        var q = SearchBox.Text?.Trim() ?? "";
+        if (total == 0)
+        {
+            _emptyMode = "openlist";
+            TxtEmptyTitle.Text = "Библиотека пуста";
+            TxtEmptySub.Text = "Список сборок не загружен. Откройте games.json или post.txt через меню «Файл».";
+            BtnEmptyAction.Content = "Открыть список…";
+        }
+        else if (q.Length > 0)
+        {
+            _emptyMode = "reset";
+            TxtEmptyTitle.Text = "Ничего не найдено";
+            TxtEmptySub.Text = $"По запросу «{q}» сборок нет. Измените запрос или сбросьте фильтр.";
+            BtnEmptyAction.Content = "Сбросить фильтр";
+        }
+        else
+        {
+            _emptyMode = "showall";
+            TxtEmptyTitle.Text = "Нет установленных сборок";
+            TxtEmptySub.Text = "Установите сборку из каталога — она появится в этом списке.";
+            BtnEmptyAction.Content = "Показать все сборки";
+        }
+    }
+
+    private void SetFilter(string f)
+    {
+        _filter = f;
+        BtnFilterAll.Style = (Style)FindResource(f == "all" ? "SideFilterBtnActive" : "SideFilterBtn");
+        BtnFilterInstalled.Style = (Style)FindResource(f == "installed" ? "SideFilterBtnActive" : "SideFilterBtn");
+        BtnFilterMp.Style = (Style)FindResource(f == "mp" ? "SideFilterBtnActive" : "SideFilterBtn");
+        BtnFilterFstop.Style = (Style)FindResource(f == "fstop" ? "SideFilterBtnActive" : "SideFilterBtn");
+        RefreshView();
+    }
+
+    private void BtnFilterAll_Click(object sender, RoutedEventArgs e) => SetFilter("all");
+
+    private void BtnFilterInstalled_Click(object sender, RoutedEventArgs e) => SetFilter("installed");
+
+    private void BtnFilterMp_Click(object sender, RoutedEventArgs e) => SetFilter("mp");
+
+    private void BtnFilterFstop_Click(object sender, RoutedEventArgs e) => SetFilter("fstop");
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (SearchPlaceholder != null)
+            SearchPlaceholder.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+        if (_view == null) return;
+        RefreshView();
+    }
+
+    private void BtnHub_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://steam2-hub.tailsmr24.workers.dev/",
+                UseShellExecute = true
+            });
+        }
+        catch { }
+    }
+
+    private void BtnMin_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void BtnMax_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void OpenMenu(System.Windows.Controls.Button b)
+    {
+        if (b.ContextMenu == null) return;
+        b.ContextMenu.PlacementTarget = b;
+        b.ContextMenu.Placement = PlacementMode.Bottom;
+        b.ContextMenu.IsOpen = true;
+    }
+
+    private void BtnFile_Click(object sender, RoutedEventArgs e) => OpenMenu(BtnFile);
+
+    private void BtnTools_Click(object sender, RoutedEventArgs e) => OpenMenu(BtnTools);
+
+    private void MenuOpenList_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new System.Windows.Forms.OpenFileDialog
+        {
+            Title = "Укажите файл со списком сборок (games.json или post.txt)",
+            Filter = "Список игр (*.json;*.txt)|*.json;*.txt|Все файлы|*.*",
+            InitialDirectory = !string.IsNullOrWhiteSpace(AppInfo.PostPath) && File.Exists(AppInfo.PostPath)
+                ? Path.GetDirectoryName(AppInfo.PostPath) : AppInfo.BaseDir
+        };
+        if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            AppInfo.PostPath = dlg.FileName;
+            RescanPost();
+            TxtStatus.Text = $"Файл: {Path.GetFileName(AppInfo.PostPath)}";
+        }
+    }
+
+    private void BtnViewGrid_Click(object sender, RoutedEventArgs e) => SwitchView("grid");
+
+    private void BtnViewList_Click(object sender, RoutedEventArgs e) => SwitchView("list");
+
+    private void SwitchView(string mode)
+    {
+        _viewMode = mode == "grid" ? "grid" : "list";
+        BtnViewList.Style = (Style)FindResource(_viewMode == "list" ? "SecondaryBtn" : "GhostBtn");
+        BtnViewGrid.Style = (Style)FindResource(_viewMode == "grid" ? "SecondaryBtn" : "GhostBtn");
+        var sel = Selected;
+        if (_viewMode == "grid")
+        {
+            GamesList.ItemsPanel = (ItemsPanelTemplate)FindResource("WrapPanelTemplate");
+            GamesList.ItemTemplate = (DataTemplate)FindResource("TileTemplate");
+            GamesList.ItemContainerStyle = (Style)FindResource("FlatCardItem");
+        }
+        else
+        {
+            GamesList.ItemsPanel = (ItemsPanelTemplate)FindResource("StackPanelTemplate");
+            GamesList.ItemTemplate = (DataTemplate)FindResource("ListTemplate");
+            GamesList.ItemContainerStyle = (Style)FindResource("FlatListRowItem");
+        }
+        if (sel != null) GamesList.SelectedItem = sel;
+    }
+
+    private void BtnClearSearch_Click(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Text = "";
+        SearchBox.Focus();
+    }
+
+    private void BtnEmptyAction_Click(object sender, RoutedEventArgs e)
+    {
+        switch (_emptyMode)
+        {
+            case "openlist": MenuOpenList_Click(sender, e); break;
+            case "reset": SearchBox.Text = ""; SetFilter("all"); break;
+            case "showall": SetFilter("all"); break;
+            default: RescanPost(); break;
+        }
+    }
+
+    private void BtnChangelog_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://github.com/MrPauk335/steam2launcher/releases",
+                UseShellExecute = true
+            });
+        }
+        catch { }
+    }
+
+    private void Window_StateChanged(object? sender, EventArgs e)
+    {
+        if (RootGrid == null) return;
+        if (WindowState == WindowState.Maximized)
+        {
+            RootGrid.Margin = new Thickness(7);
+            BtnMax.Content = "❐";
+        }
+        else
+        {
+            RootGrid.Margin = new Thickness(0);
+            BtnMax.Content = "▢";
+        }
     }
 
     // Show the install progress bar in place of the big action button (Steam-style).
     private void ShowMainBtnProgress(double pct, bool indeterminate, string text)
     {
         BtnMain.Visibility = Visibility.Collapsed;
-        BtnMainProgressWrap.Visibility = Visibility.Visible;
-        BtnMainProgress.IsIndeterminate = indeterminate;
-        if (!indeterminate) BtnMainProgress.Value = Math.Max(0, Math.Min(100, pct));
-        BtnMainProgressText.Text = text;
+        MainBtnProgressWrap.Visibility = Visibility.Visible;
+        MainBtnProgress.IsIndeterminate = indeterminate;
+        if (!indeterminate) MainBtnProgress.Value = Math.Max(0, Math.Min(100, pct));
+        MainBtnProgressText.Text = text;
     }
 
     private void HideMainBtnProgress()
     {
-        BtnMainProgressWrap.Visibility = Visibility.Collapsed;
+        MainBtnProgressWrap.Visibility = Visibility.Collapsed;
         BtnMain.Visibility = Visibility.Visible;
     }
 
@@ -302,7 +550,8 @@ else if (!g.IsInstalled) BtnMain.Content = "Скачать";
                 WorkingDirectory = Path.GetDirectoryName(fullExe),
                 UseShellExecute = true
             };
-            if (!string.IsNullOrWhiteSpace(g.LaunchArgs)) psi.Arguments = g.LaunchArgs;
+            var resolvedArgs = GameItem.ResolveLaunchArgs(g.LaunchArgs, dest, fullExe);
+            if (!string.IsNullOrWhiteSpace(resolvedArgs)) psi.Arguments = resolvedArgs;
             Process.Start(psi);
             TxtStatus.Text = $"Запущено: {g.Name}";
         }
@@ -489,12 +738,9 @@ else if (!g.IsInstalled) BtnMain.Content = "Скачать";
 
     private void ShowUpdateBanner(string tag, string url)
     {
-        TxtUpdate.Text = $"Обновление {tag} доступно (у тебя {CurrentVersion}) — нажмите, чтобы обновить";
+        TxtUpdate.Text = $"Доступно обновление {tag} (текущая версия {CurrentVersion})";
         TxtUpdate.Tag = url;
         UpdateBanner.Visibility = Visibility.Visible;
-        TxtUpdate.Cursor = Cursors.Hand;
-        TxtUpdate.MouseLeftButtonUp -= TxtUpdate_Click;
-        TxtUpdate.MouseLeftButtonUp += TxtUpdate_Click;
     }
 
     private void TxtUpdate_Click(object sender, MouseButtonEventArgs e) => _ = SelfUpdateAsync();
@@ -682,7 +928,8 @@ del ""%~f0""
             Source = new Uri(_theme == "Light" ? "ThemeLight.xaml" : "ThemeDark.xaml", UriKind.Relative)
         };
         appDicts.Add(dict);
-        BtnTheme.Content = _theme == "Light" ? "Светлая" : "Тёмная";
+        BtnTheme.Content = _theme == "Light" ? "Тёмная" : "Светлая";
+        BtnTheme.ToolTip = _theme == "Light" ? "Переключить на тёмную тему" : "Переключить на светлую тему";
     }
 
     private void BtnTheme_Click(object sender, RoutedEventArgs e)
@@ -711,13 +958,23 @@ del ""%~f0""
             var s = saved.FirstOrDefault(x => x.Url == e.Url)
                 ?? saved.FirstOrDefault(x => !string.IsNullOrWhiteSpace(e.Name) && string.Equals(x.Name, e.Name, StringComparison.OrdinalIgnoreCase));
             var installDir = s?.InstallDir ?? "";
+            if (string.IsNullOrWhiteSpace(installDir) && !string.IsNullOrWhiteSpace(e.LocalDir))
+            {
+                var localFound = WorkshopManager.ResolveLocalPath(e.LocalDir);
+                if (localFound != null) installDir = localFound;
+            }
             var installed = GameInstalledLocally(e.Name, installDir);
             var g = new GameItem(e.Name, e.Description, e.Url, installDir, s?.ExePath ?? "", installed)
             {
                 DirectUrl = string.IsNullOrWhiteSpace(s?.DirectUrl) ? e.DirectUrl : s.DirectUrl,
                 LaunchArgs = string.IsNullOrWhiteSpace(s?.LaunchArgs) ? e.LaunchArgs : s.LaunchArgs,
                 Repo = string.IsNullOrWhiteSpace(s?.Repo) ? e.Repo : s.Repo,
-                SuggestedExe = e.Exe
+                SuggestedExe = e.Exe,
+                Category = e.Category,
+                Author = e.Author,
+                Version = e.Version,
+                DefaultMap = e.DefaultMap,
+                IsMultiplayer = e.IsMultiplayer
             };
             var full = FullInstallPath(g);
             if (installed)
@@ -752,6 +1009,10 @@ del ""%~f0""
         TxtStatus.Text = $"Игр: {_games.Count}  ·  файл: {Path.GetFileName(AppInfo.PostPath)}";
         TxtInstallRoot.Text = _installRoot;
         SaveGames();
+        UpdateCountLabel();
+        UpdateNavBadges();
+        RefreshWorkshopTargetGames();
+        if (_games.Count > 0 && GamesList.SelectedItem == null) GamesList.SelectedIndex = 0;
 
         // Check installed repo games against their latest release, so the button can
         // become "Играть" when everything is already up to date.

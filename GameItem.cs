@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Media;
 
 namespace Steam2Launcher;
 
@@ -12,6 +14,11 @@ public class GameItem : INotifyPropertyChanged
     private string _directUrl;
     private string _launchArgs;
     private string _repo;
+    private string _category = "Build";
+    private string _author = "";
+    private string _version = "";
+    private string _defaultMap = "";
+    private bool _isMultiplayer;
     private int _baseVersion;
     private int _installedVersion;
     private string _installDir;
@@ -39,21 +46,23 @@ public class GameItem : INotifyPropertyChanged
         _exePath = exePath;
         _isInstalled = installed;
         _status = installed ? GameStatus.Downloaded : GameStatus.NotDownloaded;
-        _statusText = installed ? "Скачано ✓" : "Не скачано";
+        _statusText = installed ? "Установлена" : "Не скачано";
     }
 
     public string Name { get => _name; set { _name = value; OnProp(); } }
     public string Description { get => _description; set { _description = value; OnProp(); } }
-    public string Url { get => _url; set { _url = value; OnProp(); } }
+    public string Url { get => _url; set { _url = value; OnProp(); OnProp(nameof(HostLabel)); OnProp(nameof(SubtitleLine)); } }
     public string DirectUrl { get => _directUrl; set { _directUrl = value; OnProp(); } }
     public string LaunchArgs { get => _launchArgs; set { _launchArgs = value; OnProp(); } }
-    public string Repo { get => _repo; set { _repo = value; OnProp(); } }
+    public string Repo { get => _repo; set { _repo = value; OnProp(); OnProp(nameof(HasUpdates)); } }
+    public string Category { get => _category; set { _category = value; OnProp(); OnProp(nameof(CategoryLabel)); OnProp(nameof(CategoryTextBrush)); } }
+    public string Author { get => _author; set { _author = value; OnProp(); } }
+    public string Version { get => _version; set { _version = value; OnProp(); } }
+    public string DefaultMap { get => _defaultMap; set { _defaultMap = value; OnProp(); } }
+    public bool IsMultiplayer { get => _isMultiplayer; set { _isMultiplayer = value; OnProp(); } }
     public int BaseVersion { get => _baseVersion; set { _baseVersion = value; OnProp(); } }
     public int InstalledVersion { get => _installedVersion; set { _installedVersion = value; OnProp(); } }
-    /// <summary>True when the game has a build repo configured (base + delta updates).</summary>
     public bool HasUpdates => !string.IsNullOrWhiteSpace(_repo);
-
-    /// <summary>True when the game has a build repo configured (base + delta updates).</summary>
     public bool HasPendingUpdate => HasUpdates && !_upToDate && _isInstalled;
 
     public string InstallDir
@@ -71,13 +80,21 @@ public class GameItem : INotifyPropertyChanged
     public bool IsInstalled
     {
         get => _isInstalled;
-        set { _isInstalled = value; OnProp(); }
+        set { _isInstalled = value; OnProp(); OnProp(nameof(StatusTextBrush)); OnProp(nameof(StatusBrush)); }
     }
 
     public GameStatus Status
     {
         get => _status;
-        set { _status = value; OnProp(); OnProp(nameof(StatusText)); OnProp(nameof(StatusColour)); }
+        set
+        {
+            _status = value;
+            OnProp();
+            OnProp(nameof(StatusText));
+            OnProp(nameof(StatusColour));
+            OnProp(nameof(StatusBrush));
+            OnProp(nameof(StatusTextBrush));
+        }
     }
 
     public bool IsBusy
@@ -88,14 +105,10 @@ public class GameItem : INotifyPropertyChanged
 
     public bool IsDownloading => _isBusy;
 
-    /// <summary>
-    /// True when the installed build matches the latest published build (no update
-    /// pending). The "Играть" action button relies on this instead of the raw repo flag.
-    /// </summary>
     public bool UpToDate
     {
         get => _upToDate;
-        set { _upToDate = value; OnProp(); OnProp(nameof(HasUpdates)); }
+        set { _upToDate = value; OnProp(); OnProp(nameof(HasUpdates)); OnProp(nameof(HasPendingUpdate)); }
     }
 
     public string StatusText
@@ -110,23 +123,88 @@ public class GameItem : INotifyPropertyChanged
     public string CardLetter =>
         string.IsNullOrWhiteSpace(_name) ? "?" : _name.Trim()[..1].ToUpperInvariant();
 
-    public System.Windows.Media.Brush StatusBrush
+    /// <summary>Short 2-4 char franchise monogram for clean Valve-style artwork tiles.</summary>
+    public string CardCode
     {
         get
         {
-            try
-            {
-                var c = new System.Windows.Media.BrushConverter();
-                return c.ConvertFromString(StatusColour) as System.Windows.Media.Brush ?? System.Windows.Media.Brushes.Gray;
-            }
-            catch { }
-            return System.Windows.Media.Brushes.Gray;
+            var s = (_name ?? "").ToLowerInvariant();
+            if (s.Contains("f-stop") || s.Contains("project 2008")) return "F-STOP";
+            if (s.Contains("portal 2")) return "P2";
+            if (s.Contains("portal")) return "P1";
+            if (s.Contains("half-life 2") || s.Contains("hl2")) return "HL2";
+            if (s.Contains("left 4 dead 2") || s.Contains("l4d2")) return "L4D2";
+            if (s.Contains("left 4 dead") || s.Contains("l4d")) return "L4D";
+            if (s.Contains("cs:go") || s.Contains("csgo")) return "CS:GO";
+            if (s.Contains("counter-strike") || s.Contains("terror strike")) return "CS";
+            if (s.Contains("team fortress") || s.Contains("tf2")) return "TF2";
+            if (s.Contains("garry") || s.Contains("gmod")) return "GMOD";
+            if (s.Contains("minecraft")) return "MC";
+            if (s.Contains("smartsteam")) return "SSE";
+            return CardLetter;
         }
     }
 
+    public string HostLabel
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_url)) return "Локально";
+            try
+            {
+                var host = new Uri(_url).Host.Replace("www.", "", StringComparison.OrdinalIgnoreCase);
+                return host;
+            }
+            catch { return "Ссылка"; }
+        }
+    }
+
+    public string CategoryLabel => _category switch
+    {
+        "Multiplayer" => "МП",
+        "Mod" => "МОД",
+        "Reconstruction" => "F-STOP",
+        "Tool" => "УТИЛИТА",
+        _ => _isMultiplayer ? "МП" : "БИЛД"
+    };
+
+    public System.Windows.Media.Brush StatusTextBrush => MakeBrush(
+        _status == GameStatus.Downloaded ? "#FF3FB96B"
+        : _status == GameStatus.Error ? "#FFDC4C4C"
+        : "#FF71717A");
+
+    public System.Windows.Media.Brush CategoryTextBrush => MakeBrush(_category switch
+    {
+        "Multiplayer" => "#FF60A5FA",
+        "Mod" => "#FFC084FC",
+        "Reconstruction" => "#FFF59E0B",
+        "Tool" => "#FF34D399",
+        _ => _isMultiplayer ? "#FF60A5FA" : "#FFA1A1AA"
+    });
+
+    public string SubtitleLine
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(_version)) parts.Add(_version);
+            if (!string.IsNullOrWhiteSpace(HostLabel)) parts.Add(HostLabel);
+            return string.Join(" · ", parts);
+        }
+    }
+
+    private static System.Windows.Media.Brush MakeBrush(string hex)
+    {
+        var b = new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        b.Freeze();
+        return b;
+    }
+
+    public System.Windows.Media.Brush StatusBrush => StatusTextBrush;
+
     public string StatusColour =>
-        _status == GameStatus.Downloaded ? "#FF57C78D"
-        : _status == GameStatus.Error ? "#FFE05555" : "#FFFFC94D";
+        _status == GameStatus.Downloaded ? "#FF3FB96B"
+        : _status == GameStatus.Error ? "#FFDC4C4C" : "#FF52525B";
 
     public void AutoFindExe(string installRoot)
     {
@@ -142,9 +220,10 @@ public class GameItem : INotifyPropertyChanged
                 ExePath = relDirect.StartsWith("..") ? direct : relDirect;
                 return;
             }
+            var targetFileName = Path.GetFileName(SuggestedExe.Replace('\\', '/'));
             foreach (var f in Directory.EnumerateFiles(full, "*", SearchOption.AllDirectories))
             {
-                if (string.Equals(Path.GetFileName(f), SuggestedExe, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(Path.GetFileName(f), targetFileName, StringComparison.OrdinalIgnoreCase))
                 {
                     var relF = Path.GetRelativePath(installRoot, f);
                     ExePath = relF.StartsWith("..") ? f : relF;
@@ -153,8 +232,8 @@ public class GameItem : INotifyPropertyChanged
             }
         }
 
-        var preferred = new[] { "portal2", "portal", "hl2", "garrysmod", "left4dead2",
-            "life.exe", "siege.exe", "run" };
+        var preferred = new[] { "p2008", "fstop", "portal2", "portal", "hl2", "garrysmod", "left4dead2",
+            "left4dead", "csgo", "cstrike", "tf", "run", "p2008_run_game" };
 
         var found = new List<(string path, int depth, string name, string ext)>();
         foreach (var f in Directory.EnumerateFiles(full, "*", SearchOption.AllDirectories))
@@ -173,20 +252,15 @@ public class GameItem : INotifyPropertyChanged
             .OrderBy(x => x.depth)
             .ThenBy(x => x.ext != ".exe" ? 1 : 0)
             .ThenBy(x => preferred.Contains(x.name) ? 0 : 1)
-            .ThenByDescending(x => preferred.Contains(x.name))
             .First();
         var chosen = best.path;
         var chosenRel = Path.GetRelativePath(installRoot, chosen);
         ExePath = chosenRel.StartsWith("..") ? chosen : chosenRel;
 
-        AutoDetectLaunchArgs(installRoot);
+        if (string.IsNullOrWhiteSpace(LaunchArgs))
+            AutoDetectLaunchArgs(installRoot);
     }
 
-    /// <summary>
-    /// Source-engine style builds: an engine exe (hl2.exe/portal2.exe/...) needs the game
-    /// module dir passed as -game &lt;mod&gt;. Finds a folder containing gameinfo.txt inside
-    /// the install and, if the exe is an engine, fills LaunchArgs.
-    /// </summary>
     public void AutoDetectLaunchArgs(string installRoot)
     {
         var full = FullInstallPath(installRoot);
@@ -194,7 +268,8 @@ public class GameItem : INotifyPropertyChanged
         var exeName = Path.GetFileName(ExePath.Replace('\\', '/')).ToLowerInvariant();
         if (exeName != "hl2.exe" && exeName != "hl.exe" && exeName != "portal.exe"
             && exeName != "portal2.exe" && exeName != "svencoop.exe" && exeName != "steamapps.exe"
-            && exeName != "clientserver.exe" && exeName != "left4dead2.exe" && exeName != "left4dead.exe")
+            && exeName != "clientserver.exe" && exeName != "left4dead2.exe" && exeName != "left4dead.exe"
+            && exeName != "p2008.exe")
             return;
 
         var mod = FindSourceMod(full);
@@ -202,7 +277,6 @@ public class GameItem : INotifyPropertyChanged
         LaunchArgs = "-game " + mod;
     }
 
-    /// <summary>Finds the gameinfo.txt closest to the install root and returns its parent dir name, or null.</summary>
     private static string? FindSourceMod(string installRoot)
     {
         string? best = null;
@@ -224,6 +298,50 @@ public class GameItem : INotifyPropertyChanged
         }
         catch { }
         return best;
+    }
+
+    /// <summary>
+    /// Normalizes Source engine <c>-game &lt;dir&gt;</c> parameter relative to the exe's working directory.
+    /// Fixes cases like <c>Exe="game/p2008.exe"</c> with <c>-game game/aperture</c> (resolving to <c>-game aperture</c>).
+    /// </summary>
+    public static string ResolveLaunchArgs(string? launchArgs, string? installDir, string? fullExePath)
+    {
+        if (string.IsNullOrWhiteSpace(launchArgs)) return "";
+        if (string.IsNullOrWhiteSpace(fullExePath)) return launchArgs;
+
+        var workDir = Path.GetDirectoryName(fullExePath);
+        if (string.IsNullOrWhiteSpace(workDir) || !Directory.Exists(workDir)) return launchArgs;
+
+        return System.Text.RegularExpressions.Regex.Replace(
+            launchArgs,
+            @"(?i)(^|\s)-game\s+(?:""([^""]+)""|(\S+))",
+            m =>
+            {
+                var prefix = m.Groups[1].Value;
+                var val = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
+                if (string.IsNullOrWhiteSpace(val) || Path.IsPathRooted(val)) return m.Value;
+
+                if (HasGameInfo(Path.Combine(workDir, val))) return m.Value;
+
+                if (!string.IsNullOrWhiteSpace(installDir))
+                {
+                    var fromInstall = Path.Combine(installDir, val);
+                    if (HasGameInfo(fromInstall))
+                    {
+                        var rel = Path.GetRelativePath(workDir, fromInstall).Replace('\\', '/');
+                        var formatted = rel.Contains(' ') ? $"\"{rel}\"" : rel;
+                        return $"{prefix}-game {formatted}";
+                    }
+                }
+                return m.Value;
+            });
+    }
+
+    private static bool HasGameInfo(string dir)
+    {
+        if (!Directory.Exists(dir)) return false;
+        return File.Exists(Path.Combine(dir, "gameinfo.txt"))
+            || File.Exists(Path.Combine(dir, "GameInfo.txt"));
     }
 
     public string FullInstallPath(string installRoot)

@@ -1,0 +1,301 @@
+[
+  {
+    "Id": "fstop_gmod_spawnmenu",
+    "Name": "F-STOP: Garry's Mod Q-Spawnmenu + 3D Shrek",
+    "Category": "Mod",
+    "TargetGame": "F-STOP: Project 2008 Alpha 2",
+    "Author": "MrPauk335",
+    "Version": "1.0.0",
+    "Description": "Полноценное меню спавна как в Garry's Mod по кнопке Q (6 вкладок: Props, NPCs, Weapons, Tools, Utilities, Maps), клавиша Z = Undo, Тулган (Remover/Freeze/Ignite/Cleanup) и настоящая скомпилированная 3D-модель Шрека (проп + живой спутник)!",
+    "LocalDir": "../mods/fstop/fstop_gmod_spawnmenu",
+    "IsStandalone": false,
+    "InstallHint": "Установите через Мастерскую или s2mod.py install --target <папка игры>.",
+    "Tags": [
+      "modkit",
+      "full"
+    ]
+  },
+  {
+    "Id": "fstop_time_gravity_mechanics",
+    "Name": "F-STOP: Chrono & Gravity Mechanics",
+    "Category": "Mod",
+    "TargetGame": "F-STOP: Project 2008 Alpha 2",
+    "Author": "MrPauk335",
+    "Version": "1.0.0",
+    "Description": "Полноценный мод механик на Steam2 VScript Framework: замедление времени (T), переключение гравитации Normal/Moon/Zero-G (G), спавн куба (B), патч weapon_camera.txt и HUD-подсказки.",
+    "LocalDir": "../mods/fstop/fstop_time_gravity_mechanics",
+    "IsStandalone": false,
+    "InstallHint": "Установите через Мастерскую или s2mod.py install --target <папка игры>.",
+    "Tags": [
+      "modkit",
+      "full"
+    ]
+  },
+  {
+    "Id": "fstop_modkit_menu",
+    "Name": "F-STOP: Steam2 ModKit Main Menu",
+    "Category": "Mod",
+    "TargetGame": "F-STOP: Project 2008 Alpha 2",
+    "Author": "MrPauk335",
+    "Version": "1.0.0",
+    "Description": "Добавляет прямо в главное меню Project 2008 быстрый запуск ключевых карт (Lab Intro, Training Hub, 1970s, Zombies) и кнопку загрузки всех VScript-модов Steam2 ModKit.",
+    "LocalDir": "../mods/fstop/fstop_modkit_menu",
+    "IsStandalone": false,
+    "InstallHint": "Установите через Мастерскую или s2mod.py install --target <папка игры>.",
+    "Tags": [
+      "modkit",
+      "menu"
+    ]
+  },
+  {
+    "Id": "fstop_sandbox_devtools",
+    "Name": "F-STOP Sandbox & Map Switcher Toolkit",
+    "Description": "Песочница и быстрый переключатель всех 46 карт Project 2008 Alpha 2: хоткеи noclip (V), камера (F5), placement (F6), порталган (F7), mat_fullbright (F8), гравитация (F9), спавн куба (F10) и VScript fstop_stats / fstop_next.",
+    "Author": "MrPauk335 / Steam2",
+    "Version": "1.0.0",
+    "Category": "Mod",
+    "TargetGame": "F-STOP",
+    "LocalDir": "../mods/fstop/fstop_sandbox_devtools",
+    "IsStandalone": false,
+    "IsMultiplayer": false,
+    "InstallHint": "Нажмите «Применить мод» к F-STOP: Project 2008 Alpha 2 — файлы попадут в game/p2008 с автоматическим бэкапом оригинала. В консоли игры наберите fstop_help.",
+    "Tags": [
+      "f-stop",
+      "sandbox",
+      "vscript",
+      "maps"
+    ]
+  },
+  {
+    "Id": "fstop_speedrun_timer",
+    "Name": "F-STOP Speedrun Timer & Split Tracker",
+    "Description": "Squirrel VScript-таймер для спидранов F-STOP: команды timer_start / timer_split / timer_stop и хоткеи Num+ / NumEnter / Num- с точностью до миллисекунд.",
+    "Author": "MrPauk335 / Steam2",
+    "Version": "1.0.0",
+    "Category": "Mod",
+    "TargetGame": "F-STOP",
+    "LocalDir": "../mods/fstop/fstop_speedrun_timer",
+    "IsStandalone": false,
+    "IsMultiplayer": false,
+    "InstallHint": "Примените к F-STOP Project 2008, затем в консоли выполните exec fstop_timer.",
+    "Tags": [
+      "f-stop",
+      "speedrun",
+      "timer",
+      "vscript"
+    ]
+  },
+  {
+    "Id": "fstop_coop_lan_pack",
+    "Name": "F-STOP LAN / Multiplayer Presets Pack",
+    "Description": "Конфиги и VScript для LAN-сессий и мультиплеерных тестов в F-STOP (Alien Swarm engine): host_lab, host_hub, host_zombies, host_1970s, join_lan и mp_players.",
+    "Author": "MrPauk335 / Steam2",
+    "Version": "1.0.0",
+    "Category": "Multiplayer",
+    "TargetGame": "F-STOP",
+    "LocalDir": "../mods/fstop/fstop_coop_lan_pack",
+    "IsStandalone": false,
+    "IsMultiplayer": true,
+    "InstallHint": "Примените к F-STOP Project 2008, затем в консоли выполните exec fstop_lan.",
+    "Tags": [
+      "f-stop",
+      "mp",
+      "lan",
+      "vscript"
+    ]
+  },
+  {
+    "Id": "fstop_project2008_alpha2",
+    "Name": "F-STOP: Project 2008 Alpha 2 (DepoSit)",
+    "Description": "Полная автономная реконструкция F-STOP от Incrue Software / DepoSit: контент Aperture 852_0, mounts (hl2/ep2/portal/tf), карты lab_intro, aperture_training и Hammer Editor.",
+    "Author": "Incrue Software / DepoSit",
+    "Version": "Alpha 2",
+    "Category": "Reconstruction",
+    "TargetGame": "F-STOP",
+    "Url": "https://drive.google.com/file/d/1NGWNolAZfMv3eo7VSsYlDBeK41wnMhva/view",
+    "Exe": "game/p2008.exe",
+    "LaunchArgs": "-game aperture -windowed -w 1920 -h 1080 -console -novid -noasserts +mat_hdr_level 3 +map lab_intro",
+    "DefaultMap": "lab_intro",
+    "LocalDir": "../builds/fstop_deposit/project2008_alpha2",
+    "IsStandalone": true,
+    "IsMultiplayer": false,
+    "InstallHint": "Сборка уже распакована локально в builds/fstop_deposit/project2008_alpha2. Перед запуском убедитесь, что Steam открыт (appId 630).",
+    "Tags": [
+      "f-stop",
+      "portal",
+      "deposit",
+      "standalone"
+    ]
+  },
+  {
+    "Id": "fstop_project2008_alpha1",
+    "Name": "F-STOP: Project 2008 Alpha 1 (incrue.net)",
+    "Description": "Релиз Project 2008 Alpha 1 с официальной страницы incrue.net/p2008 (.7z, 2.09 ГБ). Для распаковки поддерживается SharpCompress и 7-Zip.",
+    "Author": "Incrue Software",
+    "Version": "Alpha 1",
+    "Category": "Reconstruction",
+    "TargetGame": "F-STOP",
+    "Url": "https://drive.google.com/file/d/1n5FusSMaiuP_KGSoi9eXCDbrtCWARyxr/view",
+    "Exe": "game/p2008.exe",
+    "LaunchArgs": "-game aperture -windowed -console -novid +map lab_intro",
+    "IsStandalone": true,
+    "IsMultiplayer": false,
+    "InstallHint": "Поддерживается прямая загрузка с Google Drive внутри Steam2 Launcher.",
+    "Tags": [
+      "f-stop",
+      "incrue",
+      "7z"
+    ]
+  },
+  {
+    "Id": "mp_cs_alpha_2011",
+    "Name": "Counter-Strike Alpha 2011 — MP Pack",
+    "Description": "Сетевая альфа-сборка Counter-Strike 2011 из канала @portal2beta (#6/#16). Подходит для LAN и локальных серверов через панель «Мультиплеер».",
+    "Author": "Valve / @portal2beta",
+    "Version": "2011",
+    "Category": "Multiplayer",
+    "TargetGame": "CS / CS:GO",
+    "Url": "https://gofile.io/d/a4WEBcYI",
+    "DefaultMap": "de_dust2",
+    "IsStandalone": true,
+    "IsMultiplayer": true,
+    "InstallHint": "Для игры по сети используйте «Хост LAN» (+sv_lan 1) или «Подключиться» (+connect IP:Port) на вкладке Библиотека.",
+    "Tags": [
+      "mp",
+      "cs",
+      "alpha",
+      "lan"
+    ]
+  },
+  {
+    "Id": "mp_tf2_beta_2007",
+    "Name": "Team Fortress 2 Beta (18.09.2007) — MP",
+    "Description": "Классическая сетевая бета TF2 от 18 сентября 2007 года (до шапок и обновлений). Поддержка выделенных и LAN-серверов.",
+    "Author": "Valve / @portal2beta",
+    "Version": "9.18.07",
+    "Category": "Multiplayer",
+    "TargetGame": "TF2",
+    "Url": "https://gofile.io/d/CTZHnDX3",
+    "DefaultMap": "cp_dustbowl",
+    "IsStandalone": true,
+    "IsMultiplayer": true,
+    "InstallHint": "Запустите сервер через «Хост LAN» с картой cp_dustbowl или 2fort.",
+    "Tags": [
+      "mp",
+      "tf2",
+      "beta",
+      "2007"
+    ]
+  },
+  {
+    "Id": "mp_csgo_legacy_pack",
+    "Name": "CS:GO Legacy Builds Collection — MP",
+    "Description": "Сборник старых версий CS:GO для мультиплеера и локальных матчей.",
+    "Author": "Community / @portal2beta",
+    "Version": "Legacy",
+    "Category": "Multiplayer",
+    "TargetGame": "CS / CS:GO",
+    "Url": "https://gofile.io/d/0I3zKY2T",
+    "DefaultMap": "de_dust2",
+    "IsStandalone": true,
+    "IsMultiplayer": true,
+    "Tags": [
+      "mp",
+      "csgo",
+      "legacy"
+    ]
+  },
+  {
+    "Id": "mp_portal2_poste3_coop",
+    "Name": "Portal 2 Beta — Post-E3 Co-op Build",
+    "Description": "Специальный билд Portal 2 Beta после E3 2010 с ранними кооперативными картами и механиками (Pixeldrain).",
+    "Author": "Valve / @portal2beta",
+    "Version": "Post-E3",
+    "Category": "Multiplayer",
+    "TargetGame": "Portal 2",
+    "Url": "https://pixeldrain.com/u/eXQMiFPT",
+    "DefaultMap": "mp_coop_start",
+    "IsStandalone": true,
+    "IsMultiplayer": true,
+    "InstallHint": "Прямая загрузка с Pixeldrain встроена в лаунчер.",
+    "Tags": [
+      "mp",
+      "coop",
+      "portal2",
+      "e3"
+    ]
+  },
+  {
+    "Id": "mp_portal2_841_3_coop",
+    "Name": "Portal 2 Beta 841_3 (янв 2011) — Co-op",
+    "Description": "Поздний бета-билд Portal 2 (841_3) с набором кооперативных карт mp_coop_*.",
+    "Author": "Valve / @portal2beta",
+    "Version": "841_3",
+    "Category": "Multiplayer",
+    "TargetGame": "Portal 2",
+    "Url": "https://gofile.io/d/IVbS8j4x",
+    "DefaultMap": "mp_coop_start",
+    "IsStandalone": true,
+    "IsMultiplayer": true,
+    "Tags": [
+      "mp",
+      "coop",
+      "portal2"
+    ]
+  },
+  {
+    "Id": "mod_terror_strike_050",
+    "Name": "Terror Strike v0.50 (CS Mod)",
+    "Description": "Мод Terror Strike v0.50 для Counter-Strike — ранний прототип кооперативного зомби-выживания.",
+    "Author": "ModDB Community",
+    "Version": "0.50",
+    "Category": "Mod",
+    "TargetGame": "CS / CS:GO",
+    "Url": "https://www.moddb.com/mods/terror-strike/downloads/terror-strike-v050",
+    "IsStandalone": false,
+    "IsMultiplayer": true,
+    "InstallHint": "После установки выберите базовую игру Counter-Strike и нажмите «Применить мод в игру».",
+    "Tags": [
+      "mod",
+      "cs",
+      "zombie",
+      "mp"
+    ]
+  },
+  {
+    "Id": "fix_sourcelauncher_kotleni",
+    "Name": "SourceLauncher (kotleni)",
+    "Description": "Лёгкий альтернативный лаунчер для запуска бета-версий игр на Source Engine (из рекомендации @portal2beta #20/#43).",
+    "Author": "kotleni",
+    "Version": "GitHub",
+    "Category": "Fix",
+    "TargetGame": "Universal",
+    "Url": "https://github.com/kotleni/sourcelauncher",
+    "IsStandalone": true,
+    "IsMultiplayer": false,
+    "InstallHint": "Полезен для запуска старых Source-билдов со специфическими параметрами командной строки.",
+    "Tags": [
+      "tool",
+      "source",
+      "launcher"
+    ]
+  },
+  {
+    "Id": "fix_nvidia_physx_l4d",
+    "Name": "NVIDIA PhysX 9.09.0428 (Фикс вылетов L4D Beta)",
+    "Description": "Официальный пакет PhysX 9.09.0428 WHQL — исправляет вылеты при запуске Left 4 Dead Beta (#42). Также полезные параметры Source: -window и mat_fullbright 0.",
+    "Author": "NVIDIA",
+    "Version": "9.09.0428",
+    "Category": "Fix",
+    "TargetGame": "L4D / L4D2",
+    "Url": "https://www.nvidia.com/en-us/drivers/physx/9_09_0428/physx_9-09-0428_whql/",
+    "IsStandalone": false,
+    "IsMultiplayer": false,
+    "InstallHint": "Откроется официальная страница драйвера NVIDIA PhysX для установки.",
+    "Tags": [
+      "fix",
+      "physx",
+      "l4d"
+    ]
+  }
+]

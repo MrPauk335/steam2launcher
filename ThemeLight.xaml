@@ -2,18 +2,35 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="ThemeName">Light</sys:String>
-    <SolidColorBrush x:Key="BgBrush" Color="#EEF1F5"/>
-    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="FgBrush" Color="#1E1E1E"/>
-    <SolidColorBrush x:Key="SubFgBrush" Color="#6B7280"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
-    <SolidColorBrush x:Key="AccentDarkBrush" Color="#1D4ED8"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="#DDE1E7"/>
-    <SolidColorBrush x:Key="SuccessBrush" Color="#2E9E5B"/>
-    <SolidColorBrush x:Key="PlayBrush" Color="#4F8A23"/>
-    <SolidColorBrush x:Key="DangerBrush" Color="#C2403C"/>
-    <LinearGradientBrush x:Key="TileBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#3B82F6" Offset="0"/>
-        <GradientStop Color="#1E3A8A" Offset="1"/>
-    </LinearGradientBrush>
+
+    <!-- Flat warm industrial light palette (zero gradients) -->
+    <SolidColorBrush x:Key="SidebarBrush" Color="#FFEBEAE6"/>
+    <SolidColorBrush x:Key="BgBrush" Color="#FFF5F5F3"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Panel2Brush" Color="#FFF0EFEA"/>
+    <SolidColorBrush x:Key="PanelHoverBrush" Color="#FFE6E5DF"/>
+    <SolidColorBrush x:Key="SelectedBrush" Color="#FFECEBE6"/>
+    <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFFFF"/>
+
+    <SolidColorBrush x:Key="BorderBrush" Color="#FFD4D3CD"/>
+    <SolidColorBrush x:Key="BorderSoftBrush" Color="#FFE4E3DD"/>
+
+    <SolidColorBrush x:Key="FgBrush" Color="#FF18181B"/>
+    <SolidColorBrush x:Key="BodyFgBrush" Color="#FF3F3F46"/>
+    <SolidColorBrush x:Key="SubFgBrush" Color="#FF52525B"/>
+    <SolidColorBrush x:Key="DimBrush" Color="#FF71717A"/>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFB45309"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF92400E"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#FFB45309"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1AB45309"/>
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#66B45309"/>
+
+    <SolidColorBrush x:Key="PlayBrush" Color="#FF217A4B"/>
+    <SolidColorBrush x:Key="PlayHoverBrush" Color="#FF1A633C"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFC62828"/>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#14C62828"/>
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#55C62828"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF1E8449"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFB45309"/>
 </ResourceDictionary>

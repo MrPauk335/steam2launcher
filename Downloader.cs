@@ -136,7 +136,65 @@ public class Downloader
         if (url.Contains("moddb.com", StringComparison.OrdinalIgnoreCase))
             return await ResolveModdb(url, ct);
 
+        if (url.Contains("drive.google.com", StringComparison.OrdinalIgnoreCase) ||
+            url.Contains("drive.usercontent.google.com", StringComparison.OrdinalIgnoreCase))
+            return await ResolveGoogleDrive(url, ct);
+
+        if (url.Contains("pixeldrain.com", StringComparison.OrdinalIgnoreCase))
+            return await ResolvePixeldrain(url, ct);
+
         return (url, FileNameFromUrl(url));
+    }
+
+    // ---------------- Google Drive ----------------
+
+    private async Task<(string, string)> ResolveGoogleDrive(string pageUrl, CancellationToken ct)
+    {
+        var m = Regex.Match(pageUrl, @"(?:/file/d/|id=)([A-Za-z0-9_-]{10,})");
+        if (!m.Success)
+            throw new ManualDownloadNeededException("Google Drive: не удалось извлечь ID файла. Скачайте вручную:", pageUrl);
+        var id = m.Groups[1].Value;
+        var direct = $"https://drive.usercontent.google.com/download?id={id}&export=download&confirm=t";
+        var fileName = $"gdrive_{id}.zip";
+
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Head, direct);
+            using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (resp.IsSuccessStatusCode)
+            {
+                var cd = resp.Content.Headers.ContentDisposition;
+                var name = cd?.FileNameStar ?? cd?.FileName?.Trim('"');
+                if (!string.IsNullOrWhiteSpace(name))
+                    fileName = name;
+            }
+        }
+        catch { }
+
+        return (direct, fileName);
+    }
+
+    // ---------------- Pixeldrain ----------------
+
+    private async Task<(string, string)> ResolvePixeldrain(string pageUrl, CancellationToken ct)
+    {
+        var m = Regex.Match(pageUrl, @"pixeldrain\.com/(?:u|api/file)/([A-Za-z0-9_-]+)");
+        if (!m.Success)
+            throw new ManualDownloadNeededException("Pixeldrain: не удалось разобрать ссылку. Скачайте вручную:", pageUrl);
+        var id = m.Groups[1].Value;
+        var direct = $"https://pixeldrain.com/api/file/{id}?download";
+        var fileName = $"pixeldrain_{id}.zip";
+
+        try
+        {
+            var infoJson = await _http.GetStringAsync($"https://pixeldrain.com/api/file/{id}/info", ct);
+            using var doc = JsonDocument.Parse(infoJson);
+            if (doc.RootElement.TryGetProperty("name", out var n) && !string.IsNullOrWhiteSpace(n.GetString()))
+                fileName = n.GetString()!;
+        }
+        catch { }
+
+        return (direct, fileName);
     }
 
     // ---------------- Gofile ----------------

@@ -1,0 +1,111 @@
+<Window x:Class="Steam2Launcher.AddModDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добавить мод в Мастерскую" Height="500" Width="500"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        WindowStyle="None" Background="{DynamicResource PanelBrush}"
+        Foreground="{DynamicResource FgBrush}" FontFamily="Segoe UI">
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <TextBlock Text="Добавить мод или МП-сборку" FontSize="16" FontWeight="SemiBold"
+                           Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"/>
+                <Button Content="✕" Style="{DynamicResource WinCtrlBtn}" Width="30" Height="28"
+                        HorizontalAlignment="Right" Click="BtnCancel_Click"/>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Название *" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                    <TextBox x:Name="TxtName" Style="{DynamicResource InputBox}" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Категория" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="CmbCategory" Height="34" SelectedIndex="0">
+                                <ComboBoxItem Content="Multiplayer" Tag="Multiplayer"/>
+                                <ComboBoxItem Content="Mod" Tag="Mod"/>
+                                <ComboBoxItem Content="Map" Tag="Map"/>
+                                <ComboBoxItem Content="Fix" Tag="Fix"/>
+                                <ComboBoxItem Content="Reconstruction" Tag="Reconstruction"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Целевая игра" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="CmbGame" Height="34" SelectedIndex="0">
+                                <ComboBoxItem Content="Portal 2"/>
+                                <ComboBoxItem Content="F-STOP"/>
+                                <ComboBoxItem Content="CS / CS:GO"/>
+                                <ComboBoxItem Content="TF2"/>
+                                <ComboBoxItem Content="L4D / L4D2"/>
+                                <ComboBoxItem Content="HL2 / GMod"/>
+                                <ComboBoxItem Content="Universal"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Ссылка (Gofile, Google Drive, Pixeldrain, GitHub, ModDB, .zip) или локальный архив *"
+                               FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtUrl" Grid.Column="0" Style="{DynamicResource InputBox}"/>
+                        <Button Grid.Column="2" Content="Файл…" Style="{DynamicResource SecondaryBtn}"
+                                Height="34" Padding="12,0" Click="BtnPickFile_Click"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="110"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Автор" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="TxtAuthor" Text="Community" Style="{DynamicResource InputBox}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Версия" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="TxtVersion" Text="1.0" Style="{DynamicResource InputBox}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Описание" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SubFgBrush}" Margin="0,0,0,5"/>
+                    <TextBox x:Name="TxtDesc" Style="{DynamicResource InputBox}" Height="66"
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                             Padding="10,8" Margin="0,0,0,10"/>
+
+                    <CheckBox x:Name="ChkStandalone" Content="Самостоятельная МП-сборка (запускается напрямую)"
+                              Foreground="{DynamicResource FgBrush}" FontSize="12"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="Отмена" Style="{DynamicResource SecondaryBtn}" Height="34" Padding="16,0"
+                        Margin="0,0,8,0" Click="BtnCancel_Click"/>
+                <Button Content="Добавить в Мастерскую" Style="{DynamicResource PrimaryBtn}" Height="34" Padding="18,0"
+                        Click="BtnSave_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

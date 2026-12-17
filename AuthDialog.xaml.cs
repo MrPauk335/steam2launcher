@@ -1,5 +1,4 @@
 using System.Windows;
-using MessageBox = System.Windows.MessageBox;
 
 namespace Steam2Launcher;
 
@@ -11,21 +10,21 @@ public partial class AuthDialog : Window
     public AuthDialog(string host)
     {
         InitializeComponent();
-        TxtHost.Text = $"Сервер «{host}» требует логин и пароль для скачивания:";
-        TxtUser.Focus();
+        TxtHost.Text = "Сервер " + host + " требует логин и пароль (HTTP Basic Auth)";
+        MouseLeftButtonDown += (s, e) =>
+        {
+            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed) DragMove();
+        };
+        Loaded += (s, e) => { if (string.IsNullOrEmpty(TxtUser.Text)) TxtUser.Focus(); else TxtPass.Focus(); };
     }
 
-    public void SetUser(string user)
-    {
-        TxtUser.Text = user;
-        TxtPass.Focus();
-    }
+    public void SetUser(string user) => TxtUser.Text = user;
 
     private void BtnOk_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(User))
+        if (string.IsNullOrEmpty(TxtUser.Text))
         {
-            MessageBox.Show("Введите логин.", "Steam2 Лаунчер",
+            System.Windows.MessageBox.Show("Введите логин.", "Авторизация",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
