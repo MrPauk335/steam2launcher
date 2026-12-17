@@ -144,7 +144,7 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="STEAM2" FontFamily="Consolas" FontSize="14" FontWeight="Bold"
                                    Foreground="{DynamicResource FgBrush}"/>
-                        <TextBlock x:Name="TxtSidebarVer" Text="v2.1" FontFamily="Consolas" FontSize="11"
+                        <TextBlock x:Name="TxtSidebarVer" Text="v2.2.0" FontFamily="Consolas" FontSize="11"
                                    Foreground="{DynamicResource DimBrush}" VerticalAlignment="Bottom" Margin="7,0,0,1"/>
                     </StackPanel>
                 </Grid>
